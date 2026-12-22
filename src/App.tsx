@@ -754,7 +754,7 @@ export const App: React.FC = () => {
         <MultiplayerLobbyModal
           connectionStatus={mpConnStatus}
           connectionError={mpConnError}
-          serverUrl={mpClientRef.current?.getServerUrl() ?? 'http://localhost:3001'}
+          serverUrl={mpClientRef.current?.getServerUrl() ?? ''}
           room={mpRoom}
           localPlayerId={mpLocalPlayerId}
           localSlot={mpLocalSlot}

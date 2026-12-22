@@ -120,17 +120,30 @@ export interface SavedSession {
 const SESSION_KEY = 'mathspace_mp_session_v1';
 const DISPLAY_NAME_KEY = 'mathspace_mp_display_name_v1';
 
+function isLocalHost(host: string): boolean {
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '::1' ||
+    host.startsWith('192.168.') ||
+    host.startsWith('10.') ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+  );
+}
+
 export function resolveServerUrl(): string {
   const configured = import.meta.env.VITE_MULTIPLAYER_SERVER_URL as string | undefined;
   if (configured && configured.trim().length > 0) {
-    return configured.trim();
+    return configured.trim().replace(/\/+$/, '');
   }
-  // Convenient LAN support: when testing from a phone hitting laptop's IP:5173,
-  // automatically talk to the same host on port 3001!
+  // Convenient LAN support: only auto-target port 3001 on localhost / private Wi-Fi IPs.
   if (typeof window !== 'undefined') {
-    const protocol = window.location.protocol === 'https:' ? 'https:' : 'http:';
     const host = window.location.hostname || 'localhost';
-    return `${protocol}//${host}:3001`;
+    if (isLocalHost(host)) {
+      const protocol = window.location.protocol === 'https:' ? 'https:' : 'http:';
+      return `${protocol}//${host}:3001`;
+    }
+    return '';
   }
   return 'http://localhost:3001';
 }
@@ -251,6 +264,14 @@ export class MultiplayerClient {
   }
 
   public connect(): void {
+    if (!this.serverUrl) {
+      this.handlers.onConnectionChange(
+        'error',
+        'Multiplayer server URL is not configured for this deployment. Set VITE_MULTIPLAYER_SERVER_URL in Vercel to your deployed Socket.IO backend (e.g. Render).',
+      );
+      return;
+    }
+
     if (this.socket) {
       if (!this.socket.connected) {
         this.handlers.onConnectionChange('connecting');

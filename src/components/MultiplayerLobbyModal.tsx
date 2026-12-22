@@ -324,6 +324,8 @@ export const MultiplayerLobbyModal: React.FC<MultiplayerLobbyModalProps> = ({
             type="text"
             className="mp-input"
             maxLength={18}
+            spellCheck={false}
+            autoComplete="off"
             placeholder="Enter callsign (e.g. NovaPilot)"
             value={displayName}
             onChange={(e) => onDisplayNameChange(e.target.value)}
@@ -333,9 +335,11 @@ export const MultiplayerLobbyModal: React.FC<MultiplayerLobbyModalProps> = ({
         {(errorMessage || connectionError) && (
           <div className="mp-error-banner" style={{ marginBottom: 14 }}>
             {errorMessage || connectionError}
-            <div style={{ fontSize: '0.74rem', marginTop: 4, opacity: 0.85 }}>
-              Server target: {serverUrl}
-            </div>
+            {serverUrl && (
+              <div style={{ fontSize: '0.74rem', marginTop: 4, opacity: 0.85 }}>
+                Server target: {serverUrl}
+              </div>
+            )}
           </div>
         )}
 
@@ -381,6 +385,8 @@ export const MultiplayerLobbyModal: React.FC<MultiplayerLobbyModalProps> = ({
               type="text"
               className="mp-input mp-code-input"
               maxLength={6}
+              spellCheck={false}
+              autoComplete="off"
               placeholder="X7K92P"
               value={joinCode}
               onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
